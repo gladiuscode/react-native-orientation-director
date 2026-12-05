@@ -31,7 +31,9 @@
     "!**/__tests__",
     "!**/__fixtures__",
     "!**/__mocks__",
-    "!**/.*"
+    "!**/.*",
+    "Package.swift",
+    "spm"
   ],
   "scripts": {
     "example": "yarn workspace react-native-orientation-director-example",
@@ -194,5 +196,8 @@
   "volta": {
     "node": "22.20.0",
     "yarn": "4.11.0"
+  },
+  "swiftpmConfig": {
+    "name": "react-native-orientation-director"
   }
 }
