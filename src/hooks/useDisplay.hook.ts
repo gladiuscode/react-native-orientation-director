@@ -31,16 +31,19 @@ const useDisplay = () => {
     const subscription =
       RNOrientationDirector.listenForDisplayChanges(onChange);
 
-    RNOrientationDirector.getCurrentDisplay()
-      .then((current) => {
+    const readCurrentDisplay = async () => {
+      try {
+        const current = await RNOrientationDirector.getCurrentDisplay();
         if (!isMounted || hasReceivedChange) {
           return;
         }
         setDisplay({ width: current.width, height: current.height });
-      })
-      .catch(() => {
+      } catch {
         // Keep the JS screen size fallback
-      });
+      }
+    };
+
+    readCurrentDisplay();
 
     return () => {
       isMounted = false;
