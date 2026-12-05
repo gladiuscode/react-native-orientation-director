@@ -18,23 +18,16 @@ const useDisplay = () => {
     return { width, height };
   });
 
+  // A change event is newer than the value read on mount, so it wins
+  const hasReceivedChange = React.useRef(false);
+
   React.useEffect(() => {
     let isMounted = true;
-    // A change event is newer than the value read on mount, so it wins
-    let hasReceivedChange = false;
-
-    const onChange = (event: DisplayChangedEvent) => {
-      hasReceivedChange = true;
-      setDisplay({ width: event.width, height: event.height });
-    };
-
-    const subscription =
-      RNOrientationDirector.listenForDisplayChanges(onChange);
 
     const readCurrentDisplay = async () => {
       try {
         const current = await RNOrientationDirector.getCurrentDisplay();
-        if (!isMounted || hasReceivedChange) {
+        if (!isMounted || hasReceivedChange.current) {
           return;
         }
         setDisplay({ width: current.width, height: current.height });
@@ -47,6 +40,18 @@ const useDisplay = () => {
 
     return () => {
       isMounted = false;
+    };
+  }, []);
+
+  React.useEffect(() => {
+    const subscription = RNOrientationDirector.listenForDisplayChanges(
+      (event) => {
+        hasReceivedChange.current = true;
+        setDisplay({ width: event.width, height: event.height });
+      }
+    );
+
+    return () => {
       subscription.remove();
     };
   }, []);
