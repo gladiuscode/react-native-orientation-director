@@ -8,6 +8,10 @@ export interface Spec extends TurboModule {
   unlock(): void;
   isLocked(): boolean;
   resetSupportedInterfaceOrientations(): void;
+  getCurrentDisplay(): Promise<{
+    width: number;
+    height: number;
+  }>;
 
   ////////////////////////////////////
   //

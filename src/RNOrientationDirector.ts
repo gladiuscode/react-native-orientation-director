@@ -137,6 +137,18 @@ class RNOrientationDirector {
     return EventEmitter.addDisplayDidChangeListener(callback);
   }
 
+  /**
+   * Returns the size of the display the app is currently on, read
+   * from the native side. Unlike `listenForDisplayChanges`, it reports
+   * the display at the time of the call, e.g. when the app launches
+   * on an already unfolded foldable device.
+   *
+   * @returns the display size, in points (iOS) / dp (Android)
+   */
+  static getCurrentDisplay(): Promise<DisplayChangedEvent> {
+    return NativeOrientationDirector.getCurrentDisplay();
+  }
+
   static convertOrientationToHumanReadableString(orientation: Orientation) {
     return RNOrientationDirector._humanReadableOrientationsResource[
       orientation

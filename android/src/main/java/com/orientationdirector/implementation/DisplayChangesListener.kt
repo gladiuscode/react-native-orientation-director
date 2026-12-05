@@ -84,6 +84,16 @@ class DisplayChangesListener internal constructor(private val context: ReactAppl
   }
 
   /**
+   * Returns the size of the display the activity is on, in dp,
+   * in the orientation it is currently displayed, or null if there is no activity.
+   */
+  fun getCurrentDisplaySizeDp(): Pair<Double, Double>? {
+    val size = computeDisplaySize() ?: return null
+    val density = computeDensity()
+    return Pair(size.x / density, size.y / density)
+  }
+
+  /**
    * Returns the size of the display the activity is on, in pixels,
    * in the orientation it is currently displayed.
    */
