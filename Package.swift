@@ -9,6 +9,10 @@ let reactHeaders: [Target.Dependency] = [
     .product(name: "ReactAppHeaders", package: "React-GeneratedCode"),
 ]
 
+// Both targets use `path: "."`, so SwiftPM would otherwise scan the whole repo (including
+// example/ and node_modules/) for resources and fail on duplicate `.lproj` files.
+let excluded = ["android", "example", "lib", "node_modules", "plugin", "src"]
+
 let package = Package(
     name: "react-native-orientation-director",
     platforms: [.iOS("15.1")],
@@ -26,6 +30,7 @@ let package = Package(
         .target(
             name: "OrientationDirector",
             path: ".",
+            exclude: excluded + ["spm"],
             sources: [
                 "ios/SharedOrientationDirectorImpl.swift",
                 "ios/implementation",
@@ -35,6 +40,7 @@ let package = Package(
             name: "OrientationDirectorObjC",
             dependencies: reactHeaders,
             path: ".",
+            exclude: excluded,
             sources: ["ios/OrientationDirector.mm"],
             publicHeadersPath: "spm/include",
             cSettings: [.headerSearchPath("ios")],
