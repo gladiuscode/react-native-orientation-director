@@ -19,6 +19,7 @@ typedef NS_ENUM(NSInteger, Orientation) {
   OrientationFACE_DOWN,
 };
 
+__attribute__((objc_runtime_name("_TtP19OrientationDirector31OrientationEventEmitterDelegate_")))
 @protocol OrientationEventEmitterDelegate <NSObject>
 - (void)emitOnLockChangedWithParams:(NSDictionary *_Nonnull)params;
 - (void)emitDeviceOrientationChangedWithParams:(NSDictionary *_Nonnull)params;
