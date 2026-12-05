@@ -91,6 +91,10 @@ class OrientationDirectorModuleImpl internal constructor(private val context: Re
     return isLocked
   }
 
+  fun getCurrentDisplaySizeDp(): Pair<Double, Double>? {
+    return mDisplayChangesListener.getCurrentDisplaySizeDp()
+  }
+
   fun getIsAutoRotationEnabled(): Boolean {
     return mAutoRotationObserver.getLastAutoRotationStatus()
   }

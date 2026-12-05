@@ -100,6 +100,15 @@ static OrientationDirectorImpl *_director = SharedOrientationDirectorImpl.shared
     });
 }
 
+- (void)getCurrentDisplay:(RCTPromiseResolveBlock)resolve
+                   reject:(RCTPromiseRejectBlock)reject
+{
+    dispatch_async(dispatch_get_main_queue(), ^{
+        CGSize size = [_director getCurrentDisplaySize];
+        resolve(@{ @"width": @(size.width), @"height": @(size.height) });
+    });
+}
+
 - (NSNumber *)isLocked
 {
     return @([_director getIsLocked]);
