@@ -5,7 +5,8 @@ import type { DisplayChangedEvent } from '../types/DisplayChangedEvent.interface
 
 /**
  * Hook that returns the size of the display the app is on.
- * It starts from the current screen size and listens for display changes
+ * It starts from the JS screen size as a synchronous fallback, then reads the
+ * current display from native, and listens for display changes
  * (e.g. fold / unfold on foldable devices), updating the state accordingly.
  *
  * The size is the one reported when the display last changed: rotations
@@ -18,13 +19,31 @@ const useDisplay = () => {
   });
 
   React.useEffect(() => {
+    let isMounted = true;
+    // A change event is newer than the value read on mount, so it wins
+    let hasReceivedChange = false;
+
     const onChange = (event: DisplayChangedEvent) => {
+      hasReceivedChange = true;
       setDisplay({ width: event.width, height: event.height });
     };
 
     const subscription =
       RNOrientationDirector.listenForDisplayChanges(onChange);
+
+    RNOrientationDirector.getCurrentDisplay()
+      .then((current) => {
+        if (!isMounted || hasReceivedChange) {
+          return;
+        }
+        setDisplay({ width: current.width, height: current.height });
+      })
+      .catch(() => {
+        // Keep the JS screen size fallback
+      });
+
     return () => {
+      isMounted = false;
       subscription.remove();
     };
   }, []);

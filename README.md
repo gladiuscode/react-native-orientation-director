@@ -223,7 +223,8 @@ On foldable devices the app moves between the outer and the inner display when t
    reports the orientation actually displayed.
 
 To be notified when the app moves to another display (e.g. fold / unfold), use `listenForDisplayChanges`: the
-orientation values alone might not change in that case.
+orientation values alone might not change in that case. The initial display size of `useDisplay` is read from native
+via `getCurrentDisplay`, so an app launched on an already unfolded device reports the inner display right away.
 
 ### Android
 
