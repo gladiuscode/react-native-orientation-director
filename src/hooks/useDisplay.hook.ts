@@ -63,6 +63,8 @@ const useDisplay = () => {
     // guarantee (e.g. when the orientation is locked). Android only.
     const sizeSubscription = EventEmitter.addDisplaySizeDidChangeListener(
       (event) => {
+        // Discard reads started before this event: they may hold older metrics
+        latestRequestId.current++;
         setDisplay({ width: event.width, height: event.height });
       }
     );
