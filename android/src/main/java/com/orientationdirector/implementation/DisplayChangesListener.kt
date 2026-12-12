@@ -24,11 +24,23 @@ class DisplayChangesListener internal constructor(private val context: ReactAppl
   private val handler = Handler(Looper.getMainLooper())
   private var isRegistered = false
   private var lastSizeDp: Pair<Double, Double>? = null
+  private var lastOrientedSizeDp: Pair<Double, Double>? = null
 
   private var onDisplayChangedCallback: ((widthDp: Double, heightDp: Double) -> Unit)? = null
 
   fun setOnDisplayChangedCallback(callback: (widthDp: Double, heightDp: Double) -> Unit) {
     onDisplayChangedCallback = callback
+  }
+
+  private var onDisplaySizeChangedCallback: ((widthDp: Double, heightDp: Double) -> Unit)? = null
+
+  /**
+   * Called whenever the displayed size changes, rotations included.
+   * Unlike the display changed callback, it also fires for a width/height swap,
+   * and it runs once the new geometry is applied.
+   */
+  fun setOnDisplaySizeChangedCallback(callback: (widthDp: Double, heightDp: Double) -> Unit) {
+    onDisplaySizeChangedCallback = callback
   }
 
   fun register() {
@@ -71,6 +83,13 @@ class DisplayChangesListener internal constructor(private val context: ReactAppl
     val widthDp = size.x / density
     val heightDp = size.y / density
     val sizeDp = Pair(minOf(widthDp, heightDp), maxOf(widthDp, heightDp))
+
+    val orientedSizeDp = Pair(widthDp, heightDp)
+    val previousOrientedSizeDp = lastOrientedSizeDp
+    lastOrientedSizeDp = orientedSizeDp
+    if (previousOrientedSizeDp != null && previousOrientedSizeDp != orientedSizeDp) {
+      onDisplaySizeChangedCallback?.invoke(widthDp, heightDp)
+    }
 
     val previousSizeDp = lastSizeDp
     lastSizeDp = sizeDp

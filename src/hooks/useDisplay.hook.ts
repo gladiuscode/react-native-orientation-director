@@ -1,16 +1,16 @@
 import React from 'react';
 import { Dimensions } from 'react-native';
 import RNOrientationDirector from '../RNOrientationDirector';
+import EventEmitter from '../EventEmitter';
 import type { DisplayChangedEvent } from '../types/DisplayChangedEvent.interface';
 
 /**
  * Hook that returns the size of the display the app is on.
  * It starts from the JS screen size as a synchronous fallback, then reads the
- * current display from native, and listens for display changes
- * (e.g. fold / unfold on foldable devices), updating the state accordingly.
- *
- * The size is the one reported when the display last changed: rotations
- * and window resizes do not update it.
+ * current display from native, and keeps it up to date: it listens for display
+ * changes (e.g. fold / unfold on foldable devices) and for interface
+ * orientation changes (rotations), re-reading the display from native on each
+ * of them.
  */
 const useDisplay = () => {
   const [display, setDisplay] = React.useState<DisplayChangedEvent>(() => {
@@ -18,43 +18,63 @@ const useDisplay = () => {
     return { width, height };
   });
 
-  // A change event is newer than the value read on mount, so it wins
-  const hasReceivedChange = React.useRef(false);
+  const isMounted = React.useRef(false);
+  const latestRequestId = React.useRef(0);
 
-  React.useEffect(() => {
-    let isMounted = true;
+  // Only the latest read is applied, as it is the most recent state
+  const readCurrentDisplay = React.useCallback(async () => {
+    const requestId = ++latestRequestId.current;
 
-    const readCurrentDisplay = async () => {
-      try {
-        const current = await RNOrientationDirector.getCurrentDisplay();
-        if (!isMounted || hasReceivedChange.current) {
-          return;
-        }
-        setDisplay({ width: current.width, height: current.height });
-      } catch {
-        // Keep the JS screen size fallback
+    try {
+      const current = await RNOrientationDirector.getCurrentDisplay();
+      if (!isMounted.current || requestId !== latestRequestId.current) {
+        return;
       }
-    };
-
-    readCurrentDisplay();
-
-    return () => {
-      isMounted = false;
-    };
+      setDisplay({ width: current.width, height: current.height });
+    } catch {
+      // Keep the previous display size
+    }
   }, []);
 
   React.useEffect(() => {
-    const subscription = RNOrientationDirector.listenForDisplayChanges(
+    isMounted.current = true;
+    readCurrentDisplay();
+
+    return () => {
+      isMounted.current = false;
+    };
+  }, [readCurrentDisplay]);
+
+  React.useEffect(() => {
+    // The display change event carries the size of the display, not of its
+    // current orientation: native is read again to get the latter.
+    const displaySubscription = RNOrientationDirector.listenForDisplayChanges(
       (event) => {
-        hasReceivedChange.current = true;
+        setDisplay({ width: event.width, height: event.height });
+        readCurrentDisplay();
+      }
+    );
+    const orientationSubscription =
+      RNOrientationDirector.listenForInterfaceOrientationChanges(() => {
+        readCurrentDisplay();
+      });
+
+    // Fires after the new geometry is applied, which orientation events can't
+    // guarantee (e.g. when the orientation is locked). Android only.
+    const sizeSubscription = EventEmitter.addDisplaySizeDidChangeListener(
+      (event) => {
+        // Discard reads started before this event: they may hold older metrics
+        latestRequestId.current++;
         setDisplay({ width: event.width, height: event.height });
       }
     );
 
     return () => {
-      subscription.remove();
+      displaySubscription.remove();
+      orientationSubscription.remove();
+      sizeSubscription.remove();
     };
-  }, []);
+  }, [readCurrentDisplay]);
 
   return display;
 };
