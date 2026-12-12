@@ -1,5 +1,18 @@
 # Changelog
 
+# [3.2.0](https://github.com/gladiuscode/react-native-orientation-director/compare/v3.1.0...v3.2.0) (2026-12-12)
+
+
+### Bug Fixes
+
+* read the current display size from native in useDisplay ([#125](https://github.com/gladiuscode/react-native-orientation-director/issues/125)) ([8dbfc09](https://github.com/gladiuscode/react-native-orientation-director/commit/8dbfc09a764e7b8b5f6276ba0ff1f543d53a47f0))
+* update useDisplay size on rotation ([#126](https://github.com/gladiuscode/react-native-orientation-director/issues/126)) ([ce83959](https://github.com/gladiuscode/react-native-orientation-director/commit/ce839590a467e729eb24ecc9d6d3e3bf8451296e))
+
+
+### Features
+
+* **ios:** add Swift Package Manager support ([#124](https://github.com/gladiuscode/react-native-orientation-director/issues/124)) ([be53538](https://github.com/gladiuscode/react-native-orientation-director/commit/be5353850b179c9b6fc32f83ab3466167f8952f5))
+
 # [3.1.0](https://github.com/gladiuscode/react-native-orientation-director/compare/v3.0.2...v3.1.0) (2026-10-11)
 
 
