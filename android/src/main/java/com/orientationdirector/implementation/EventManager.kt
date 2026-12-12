@@ -35,6 +35,14 @@ class EventManager(private val delegate: EventManagerDelegate) {
     delegate.sendOnDisplayChanged(params)
   }
 
+  fun sendDisplaySizeDidChange(width: Double, height: Double) {
+    val params = Arguments.createMap().apply {
+      putDouble("width", width)
+      putDouble("height", height)
+    }
+    delegate.sendOnDisplaySizeChanged(params)
+  }
+
   companion object {
     const val NAME = "OrientationEventManager"
   }

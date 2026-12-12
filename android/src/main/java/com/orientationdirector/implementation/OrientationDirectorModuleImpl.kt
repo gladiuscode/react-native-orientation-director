@@ -42,6 +42,10 @@ class OrientationDirectorModuleImpl internal constructor(private val context: Re
       mEventManager.sendDisplayDidChange(width, height)
     }
 
+    mDisplayChangesListener.setOnDisplaySizeChangedCallback { width, height ->
+      mEventManager.sendDisplaySizeDidChange(width, height)
+    }
+
     // NOTE(1.init): This is needed to compute the initial device orientation
     mOrientationSensorsEventListener.enable()
 

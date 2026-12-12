@@ -36,6 +36,11 @@ export interface Spec extends TurboModule {
     width: number;
     height: number;
   }>;
+  // Internal: the displayed size changed (e.g. a rotation), Android only
+  readonly onDisplaySizeChanged: CodegenTypes.EventEmitter<{
+    width: number;
+    height: number;
+  }>;
 }
 
 export default TurboModuleRegistry.getEnforcing<Spec>('OrientationDirector');

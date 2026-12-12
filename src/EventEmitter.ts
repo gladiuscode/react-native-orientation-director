@@ -41,6 +41,13 @@ class EventEmitter {
     return NativeOrientationDirector.onDisplayChanged(callback);
   }
 
+  /** @internal Fires once the displayed size has settled, e.g. after a rotation. Android only. */
+  static addDisplaySizeDidChangeListener(
+    callback: (event: DisplayChangedEvent) => void
+  ) {
+    return NativeOrientationDirector.onDisplaySizeChanged(callback);
+  }
+
   private static createDeviceOrientationListenerProxy(
     listener: EventSubscription
   ) {

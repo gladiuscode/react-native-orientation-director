@@ -95,6 +95,14 @@ class OrientationDirectorModule(reactContext: ReactApplicationContext) :
     }
   }
 
+  override fun sendOnDisplaySizeChanged(params: WritableMap) {
+    try {
+      emitOnDisplaySizeChanged(params)
+    } catch(_: Exception) {
+      // No listener instance yet
+    }
+  }
+
   companion object {
     const val NAME = OrientationDirectorModuleImpl.NAME
     private const val ERROR_NO_ACTIVITY = "NO_ACTIVITY"

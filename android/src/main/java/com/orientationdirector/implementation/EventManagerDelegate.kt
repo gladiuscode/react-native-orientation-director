@@ -7,4 +7,5 @@
        fun sendOnInterfaceOrientationChanged(params: WritableMap)
        fun sendOnLockChanged(params: WritableMap)
        fun sendOnDisplayChanged(params: WritableMap)
+       fun sendOnDisplaySizeChanged(params: WritableMap)
    }

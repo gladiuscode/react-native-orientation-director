@@ -1,6 +1,7 @@
 import React from 'react';
 import { Dimensions } from 'react-native';
 import RNOrientationDirector from '../RNOrientationDirector';
+import EventEmitter from '../EventEmitter';
 import type { DisplayChangedEvent } from '../types/DisplayChangedEvent.interface';
 
 /**
@@ -58,9 +59,18 @@ const useDisplay = () => {
         readCurrentDisplay();
       });
 
+    // Fires after the new geometry is applied, which orientation events can't
+    // guarantee (e.g. when the orientation is locked). Android only.
+    const sizeSubscription = EventEmitter.addDisplaySizeDidChangeListener(
+      (event) => {
+        setDisplay({ width: event.width, height: event.height });
+      }
+    );
+
     return () => {
       displaySubscription.remove();
       orientationSubscription.remove();
+      sizeSubscription.remove();
     };
   }, [readCurrentDisplay]);
 
