@@ -1,5 +1,6 @@
 package com.orientationdirector
 
+import com.facebook.react.bridge.Arguments
 import com.facebook.react.bridge.Promise
 import com.facebook.react.bridge.ReactApplicationContext
 import com.facebook.react.bridge.WritableMap
@@ -19,6 +20,19 @@ class OrientationDirectorModule(reactContext: ReactApplicationContext) :
 
   override fun getDeviceOrientation(promise: Promise) {
     promise.resolve(implementation.getDeviceOrientation().ordinal)
+  }
+
+  override fun getCurrentDisplay(promise: Promise) {
+    val size = implementation.getCurrentDisplaySizeDp()
+    if (size == null) {
+      promise.reject(ERROR_NO_ACTIVITY, "No activity to read the current display from")
+      return
+    }
+
+    val params = Arguments.createMap()
+    params.putDouble("width", size.first)
+    params.putDouble("height", size.second)
+    promise.resolve(params)
   }
 
   override fun lockTo(orientation: Double) {
@@ -83,6 +97,7 @@ class OrientationDirectorModule(reactContext: ReactApplicationContext) :
 
   companion object {
     const val NAME = OrientationDirectorModuleImpl.NAME
+    private const val ERROR_NO_ACTIVITY = "NO_ACTIVITY"
   }
 
 }

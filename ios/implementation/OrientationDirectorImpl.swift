@@ -75,6 +75,14 @@ import UIKit
         return isLocked
     }
 
+    /// Returns the size of the screen the current scene is on, read at the time of the call.
+    @objc public func getCurrentDisplaySize() -> CGSize {
+        if let size = utils.getCurrentWindow()?.windowScene?.screen.bounds.size {
+            return size
+        }
+        return UIScreen.main.bounds.size
+    }
+
     @objc public func lockTo(jsValue: NSNumber) {
         self.isLocking = true;
         let jsOrientation = utils.convertToOrientationFrom(jsValue: jsValue)
